@@ -1,8 +1,10 @@
+import { createHash, timingSafeEqual } from "crypto";
 import { NextFunction, Request, Response } from "express";
 import {
   get5eSheetDocumentQuery,
   save5eSheetDocumentQuery,
 } from "../queries/5eSheetDocument";
+import { get5eCharGeneralQuery } from "../queries/5eCharGeneral";
 import { asNumber, cloneJson, nextItemId } from "../queries/5eSheetDataUtils";
 import { requireSheetEditAccess, requireSheetViewAccess } from "./accessControl";
 
@@ -10,6 +12,55 @@ type JsonObject = Record<string, unknown>;
 
 const SAFE_PATH_SEGMENT = /^[A-Za-z0-9_]+$/;
 const BLOCKED_PATH_SEGMENTS = new Set(["__proto__", "prototype", "constructor"]);
+const PERSONAL_SHEET_USER_ID = "2";
+
+function getBearerToken(req: Request): string | null {
+  const authorization = req.get("authorization");
+  if (!authorization || !/^Bearer(?:\s|$)/i.test(authorization)) return null;
+
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) throw { status: 401, message: "Invalid bearer token" };
+  return match[1];
+}
+
+function isPersonalTokenValid(token: string): boolean {
+  const expected = process.env.PERSONAL_SHEET_API_TOKEN;
+  if (!expected) return false;
+
+  const suppliedDigest = createHash("sha256").update(token, "utf8").digest();
+  const expectedDigest = createHash("sha256").update(expected, "utf8").digest();
+  return timingSafeEqual(suppliedDigest, expectedDigest);
+}
+
+async function requireSheetAccess(
+  req: Request,
+  generalId: string,
+  mode: "view" | "edit",
+) {
+  const token = getBearerToken(req);
+  if (token === null) {
+    return mode === "view"
+      ? await requireSheetViewAccess(req, generalId)
+      : await requireSheetEditAccess(req, generalId);
+  }
+
+  if (!isPersonalTokenValid(token)) {
+    throw { status: 401, message: "Invalid bearer token" };
+  }
+
+  const generalData = await get5eCharGeneralQuery(generalId);
+  const general = generalData.rows[0];
+  if (!general) throw { status: 404, message: "Character not found" };
+  if (String(general.user_id) !== PERSONAL_SHEET_USER_ID) {
+    throw { status: 403, message: "Forbidden" };
+  }
+  return { userId: PERSONAL_SHEET_USER_ID, general };
+}
+
+function restoreSheetIdentity(sheetData: JsonObject, id: number, userId: number): void {
+  const general = isRecordObject(sheetData.general) ? sheetData.general : {};
+  sheetData.general = { ...general, id, user_id: userId };
+}
 
 function isRecordObject(value: unknown): value is JsonObject {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -186,7 +237,7 @@ function applySingleOp(sheetData: JsonObject, generalId: number, rawOp: unknown)
 
 async function getSheet(req: Request, res: Response, next: NextFunction) {
   try {
-    const { general } = await requireSheetViewAccess(req, req.params.id);
+    const { general } = await requireSheetAccess(req, req.params.id, "view");
     const data = await get5eSheetDocumentQuery(general.id);
     const row = data.rows[0];
     if (!row) throw { status: 404, message: "Character not found" };
@@ -211,7 +262,8 @@ interface ApplySheetOpsRequest extends Request {
 
 async function applySheetOps(req: ApplySheetOpsRequest, res: Response, next: NextFunction) {
   try {
-    const { general } = await requireSheetEditAccess(req, req.params.id);
+    const { general } = await requireSheetAccess(req, req.params.id, "edit");
+    const usesPersonalToken = getBearerToken(req) !== null;
 
     const ops = Array.isArray(req.body?.ops) ? req.body.ops : null;
     if (!ops || !ops.length) {
@@ -225,6 +277,9 @@ async function applySheetOps(req: ApplySheetOpsRequest, res: Response, next: Nex
     const nextSheetData = isRecordObject(row.sheet_data) ? cloneJson(row.sheet_data) : {};
     for (const op of ops) {
       applySingleOp(nextSheetData, general.id, op);
+    }
+    if (usesPersonalToken) {
+      restoreSheetIdentity(nextSheetData, row.id, row.user_id);
     }
 
     const savedData = await save5eSheetDocumentQuery(
