@@ -32,6 +32,13 @@
       <hr>
     </div>
 
+    <section class="whats-new-campaign">
+      <div class="whats-new-kicker">December 2026 Product Update</div>
+      <h2>Reliable rules lookup</h2>
+      <p class="whats-new-intro">Rules lookup now focuses on direct SRD references. We’ve removed generated answers to keep the information reliable.</p>
+      <p class="whats-new-cta"><a href="/dnd/5e/srd/contents">Browse SRD Contents</a></p>
+    </section>
+
     <% campaigns.forEach((campaign, idx) => { %>
       <section id="update-<%= idx + 1 %>" class="whats-new-campaign">
         <div class="whats-new-kicker"><%= formatCampaignDate(campaign.slug) %> Product Update</div>

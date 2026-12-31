@@ -7,12 +7,7 @@ import {
   userLeave,
 } from "../lib/socketUsers.js";
 import { calculateDiceRollResponse } from "../lib/dice.js";
-import {
-  getSrdSearchFailureMessage,
-  searchSrd,
-} from "../dnd/srd/mistral.js";
 import logger from "../lib/logger.js";
-import { markdownToChat } from "../lib/markdownToChat.js";
 import type { AuthorizeSocketTable } from "./tableSocketAuth";
 
 export function registerChatAndPresenceHandlers(params: {
@@ -90,23 +85,6 @@ export function registerChatAndPresenceHandlers(params: {
                 break;
               }
               content = calculateDiceRollResponse(tail);
-              break;
-            }
-            case "5e": {
-              if (!tail) {
-                content =
-                  "Usage: /5e <question>\nEx: /5e what spells deal fire damage at level 3?";
-                break;
-              }
-              try {
-                content = markdownToChat(await searchSrd(tail));
-              } catch (err) {
-                logger.warn(
-                  { err, socketId: socket.id, table },
-                  "Socket SRD search command failed",
-                );
-                content = getSrdSearchFailureMessage(err);
-              }
               break;
             }
             default:
