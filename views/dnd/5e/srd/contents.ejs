@@ -28,21 +28,13 @@
       "@type": "CollectionPage",
       "name": "D&D 5E SRD Table of Contents",
       "description": "Table of contents for the D&D 5E System Reference Document pages",
-      "url": "https://farreachco.com/dnd/5e/srd/contents",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://farreachco.com/dnd/5e/srd/contents?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
+      "url": "https://farreachco.com/dnd/5e/srd/contents"
     }
   </script>
 
   <link rel="stylesheet" href="/style.css" />
   <link rel="stylesheet" href="/css/features/info.css" />
   <script src="/lib/MobileNavHandler.js" defer></script>
-  <script src="/lib/marked.min.js" defer></script>
-  <script src="/lib/purify.min.js" defer></script>
-  <script src="/lib/srdSearch.js" defer></script>
   <%- include('../../../partials/icons') %>
 </head>
 <%- include('../../../partials/google') %>
@@ -54,17 +46,6 @@
       srdPageHeading: 'D&D 5E SRD Contents',
       srdPageSummary: 'Use this hub to browse the main D&D 5E SRD categories, popular pages, and rules lookup tools.'
     }) %>
-
-    <div class="srd-search">
-      <h3>Ask the Archives</h3>
-      <p>Ask a question about D&D 5E rules, spells, monsters, and more.</p>
-      <form id="srd-search-form" class="srd-search-form">
-        <input type="text" id="srd-search-input" placeholder="e.g. What spells deal fire damage at level 3?" autocomplete="off" />
-        <button type="submit">Search</button>
-      </form>
-      <div id="srd-search-results" class="search-results"></div>
-      <small class="search-attribution">Powered by <a href="https://mistral.ai" target="_blank" rel="noopener noreferrer">Mistral AI</a></small>
-    </div>
 
     <hr />
     <h2>Table of Contents</h2>

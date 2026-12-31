@@ -1,27 +1,8 @@
 # robots.txt for Far Reach Co.
 
-# Allow all crawlers including AI/LLM crawlers
+# Allow all crawlers
 User-agent: *
 Allow: /
 
 # Sitemap location (gzipped for faster loading)
 Sitemap: https://farreachco.com/sitemap.xml.gz
-
-# LLM retrieval guide
-# llms.txt: https://farreachco.com/llms.txt
-
-# Allow specific AI crawlers (explicit welcome)
-User-agent: GPTBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: CCBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
-User-agent: Claude-Web
-Allow: /

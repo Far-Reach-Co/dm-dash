@@ -18,7 +18,7 @@ export interface ProductUpdateCampaign {
 const campaigns: ProductUpdateCampaign[] = [
   {
     slug: "2026-02-feature-roundup",
-    subject: "New in Far Reach Co: pins, library upgrades, and AI SRD search",
+    subject: "New in Far Reach Co: pins and library upgrades",
     intro:
       "Here is a quick update on features that recently shipped and what we are actively improving next.",
     recent: [
@@ -41,17 +41,10 @@ const campaigns: ProductUpdateCampaign[] = [
         linkText: "Open your dashboard",
         linkUrl: "https://farreachco.com/dash",
       },
-      {
-        title: "Ask the Archives: AI-powered 5E SRD search (Feb 8-9, 2026)",
-        body: "The SRD now includes an AI search assistant for rules lookup, backed by Mistral, with caching and link-sanitized responses to valid SRD detail pages.",
-        linkText: "Try SRD search",
-        linkUrl: "https://farreachco.com/dnd/5e/srd/contents",
-      },
     ],
     upcoming: [
       "Further usability polish for location pins and portal workflows.",
       "Continued image library quality-of-life improvements for larger campaigns.",
-      "Ongoing SRD search tuning for better answer quality and consistency.",
     ],
     ctaText: "Go to Dashboard",
     ctaUrl: "https://farreachco.com/dash",

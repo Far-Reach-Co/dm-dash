@@ -11,7 +11,7 @@ Score each dataset from 1-10 across:
 - Search/page value: how many obvious long-tail pages it can power
 - Relationship density: how many SRD entity types it connects
 - Data confidence: how structured the source fields are
-- Reuse: how broadly the dataset can support routes, templates, sitemap growth, and AI/search linking
+- Reuse: how broadly the dataset can support routes, templates, sitemap growth, and search linking
 
 ## Ranked Datasets
 
